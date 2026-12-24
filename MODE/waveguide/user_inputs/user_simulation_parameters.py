@@ -92,7 +92,7 @@ wg_thickness = 0.22e-6
 
 
 # 3.1 Set slab thickness > 0 to enable a slab waveguide
-slab_thickness = 0.110e-6
+slab_thickness = 0.0e-6
 
 
 # 3.2 Bend Waveguide at the center of the simualation ?

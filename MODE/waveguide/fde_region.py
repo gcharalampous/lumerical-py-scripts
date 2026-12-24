@@ -105,6 +105,6 @@ def add_fde_region(mode):
 
     for obj, parameters in configuration:
         for k, v in parameters:
-            if k == "n" and guess_max_index:
+            if k == "n" and use_max_index:
                 continue
             mode.setnamed(obj, k, v)
