@@ -9,6 +9,16 @@ No user-inputs are required.
 
 The scripts sweeps the width of the waveguide and calculates the effective
 index for the number of modes you defined.
+
+The solver numbers its modes by neff at each width, so the numbers swap where
+two neff curves cross. The modes are therefore named at each width (TE1, TE2,
+..., TM1, ...) and plotted per name. A second figure shows the TE fraction of
+each solver mode: a sudden swap is a crossing, a gradual change through 0.5 is
+real TE/TM mixing.
+
+The TE/TM crossings are printed and marked on the figure: gray dotted lines for
+crossings (no coupling), red dashed lines for anticrossings (the modes couple and
+a slow taper converts one into the other).
 """
 
 # ----------------------------------------------------------------------------
@@ -16,10 +26,21 @@ index for the number of modes you defined.
 # ---------------------------------------------------------------------------
 # Import necessary modules
 import lumapi
-import matplotlib.pyplot as plt
 import numpy as np
 
 from MODE.waveguide.fde_region import add_fde_region
+from MODE.waveguide.neff_sweep.mode_labels import (
+    apply_plot_style,
+    figure_size,
+    find_crossings,
+    label_modes,
+    plot_named_neff,
+    plot_te_fraction,
+    print_crossings,
+    read_modes,
+    sweep_values,
+    warn_if_slab,
+)
 
 # Import user-defined input parameters
 from MODE.waveguide.user_inputs.user_sweep_parameters import *
@@ -28,22 +49,31 @@ from project_layout import setup
 
 spec, out, templates = setup("mode.waveguide", __file__)
 
+# Font sizes of the figures (set in mode_labels.py)
+apply_plot_style()
+
 # ------------------------- No inputs are required ---------------------------
 
-wg_width_array = []
-wg_width_array = np.arange(wg_width_start, wg_width_stop, wg_width_step)
-
-# Initialize empty 2D lists to store effective index and polarization fraction for each mode and width
-h, w = len(wg_width_array), num_modes
-neff = [[0 for y in range(w)] for x in range(h)]
-polariz_frac = [[0 for y in range(w)] for x in range(h)]
-polariz_mode = [[0 for y in range(w)] for x in range(h)]
+# Sweep values, stop included
+wg_width_array = sweep_values(wg_width_start, wg_width_stop, wg_width_step)
 
 
 def widthSweep(mode):
-    # Create an empty list for waveguide widths and use numpy to generate a list based on user-defined parameters
+    """Sweep the waveguide width and name the modes at each width.
 
-    # Nested for loop to iterate over each waveguide width and mode
+    Returns
+        neff_array: (num_widths, num_modes) complex neff per solver mode, NaN if missing
+        wg_width_array: the widths (m)
+        polariz_frac: (num_widths, num_modes) TE polarization fraction per solver mode
+        polariz_mode: per width, the name of each solver mode ("TE1", "TM1", ...) or
+            None when it is missing or not guided
+    """
+    warn_if_slab()
+
+    h, w = len(wg_width_array), num_modes
+    neff = np.full((h, w), np.nan, dtype=complex)
+    polariz_frac = np.full((h, w), np.nan)
+
     for wd in range(0, len(wg_width_array)):
         mode.switchtolayout()
         mode.setnamed("waveguide", "x span", wg_width_array[wd])
@@ -51,40 +81,50 @@ def widthSweep(mode):
 
         # Run the simulation, create a mesh, and compute the modes, then save
         mode.run()
-        mode.findmodes()
+        n_found = mode.findmodes()
         mode.redrawon()
         mode.save(str(out["lumerical"] / ("waveguide_mode_width_sweep_" + str(wd) + ".lms")))
 
-        for m in range(1, num_modes + 1):
-            # Get effective index and polarization fraction for each mode and store in corresponding 2D list
-            neff[wd][m - 1] = mode.getdata("FDE::data::mode" + str(m), "neff")
-            polariz_frac[wd][m - 1] = mode.getdata(
-                "FDE::data::mode" + str(m), "TE polarization fraction"
-            )
+        # Effective index and TE polarization fraction of each solver mode
+        neff[wd], polariz_frac[wd] = read_modes(mode, num_modes, n_found)
 
-    #        if ( polariz_frac[m-1] > 0.5 ):   # identify the TE-like or TM-like modes
-    #        	polariz_mode[wd][m-1] = ("TE")
-    #        else:
-    #            polariz_mode[wd][m-1] = ("TM")
+    # Name the modes at each width (TE1, TE2, ..., TM1, ...)
+    polariz_mode = label_modes(neff, polariz_frac)
 
-    neff_array = np.squeeze(neff)
-    _polariz_frac_array = np.squeeze(polariz_frac)
+    # Find where TE and TM modes cross, and whether they couple (anticrossing)
+    crossings = find_crossings(wg_width_array * 1e6, neff, polariz_frac, polariz_mode)
+    print_crossings(crossings, "width")
 
-    # Plot effective index versus waveguide width for each mode
-    plt.figure(1, figsize=(512 / my_dpi, 256 / my_dpi), dpi=my_dpi)
-    for m in range(1, num_modes + 1):
-        plt.plot(wg_width_array * 1e6, np.real(neff_array[:, m - 1]), "-o", label="M-" + str(m))
-    plt.legend()
-    plt.xlabel("width (um)")
-    plt.ylabel("neff")
-    plt.title("thickness " + str(np.round(wg_thickness * 1e6, 2)) + " um")
-    plt.tight_layout()
+    # Plot neff per named mode and TE fraction per solver mode, as two figures
+    title = "thickness " + str(np.round(wg_thickness * 1e6, 2)) + " um"
+    figsize = figure_size(my_dpi)
+    fig_neff = plot_named_neff(
+        wg_width_array * 1e6,
+        neff,
+        polariz_mode,
+        xlabel="width (um)",
+        title=title,
+        figsize=figsize,
+        dpi=my_dpi,
+        crossings=crossings,
+    )
+    fig_te = plot_te_fraction(
+        wg_width_array * 1e6,
+        polariz_frac,
+        polariz_mode,
+        xlabel="width (um)",
+        title=title,
+        figsize=figsize,
+        dpi=my_dpi,
+        crossings=crossings,
+    )
 
     # Save the figure files as .png
-    file_name_plot = str(out["figure_groups"]["Neff Sweep"] / "neff_width_sweep.png")
-    plt.savefig(file_name_plot, dpi=my_dpi, format="png")
+    figures = out["figure_groups"]["Neff Sweep"]
+    fig_neff.savefig(str(figures / "neff_width_sweep.png"), dpi=my_dpi, format="png")
+    fig_te.savefig(str(figures / "neff_width_sweep_te_fraction.png"), dpi=my_dpi, format="png")
 
-    return neff_array, wg_width_array, polariz_frac, polariz_mode
+    return neff, wg_width_array, polariz_frac, polariz_mode
 
 
 if __name__ == "__main__":
