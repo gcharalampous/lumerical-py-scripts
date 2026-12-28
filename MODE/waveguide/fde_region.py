@@ -57,6 +57,12 @@ if pcm_layer_enable:
 else:
     mesh_y_max = wg_thickness
 
+# Center the mesh on the core: waveguide_render.py puts it at x = -wg_width to 0 for a disk
+if disk_enable:
+    mesh_x = -wg_width / 2
+else:
+    mesh_x = 0.0
+
 
 def add_fde_region(mode):
     # Add the mesh and the FDE regions
@@ -69,7 +75,7 @@ def add_fde_region(mode):
             (
                 ("dx", mesh_dx),
                 ("dy", mesh_dy),
-                ("x", 0.0),
+                ("x", mesh_x),
                 ("y min", 0.0),
                 ("x span", wg_width),
                 ("y max", mesh_y_max),
@@ -89,6 +95,7 @@ def add_fde_region(mode):
                 ("x max bc", fde_xmax_boundary),
                 ("y max bc", fde_ymax_boundary),
                 ("y min bc", fde_ymin_boundary),
+                ("pml layers", fde_pml_layers),
                 ("solver type", "2D Z normal"),
                 ("wavelength", wavelength),
                 ("number of trial modes", num_modes),

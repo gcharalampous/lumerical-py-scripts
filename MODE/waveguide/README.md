@@ -62,6 +62,8 @@ MODE/Results/waveguide/
 
 ````
 MODE/waveguide/
+├── convergence
+│   └── convergence_test_2D.py
 ├── fde_region.py
 ├── index_profile
 │   └── get_index_mesh_2D.py
@@ -84,6 +86,7 @@ MODE/waveguide/
 │   └── Q_factor_radius_sweep_2D.py
 ├── README.md
 ├── user_inputs
+│   ├── user_convergence_parameters.py
 │   ├── user_materials.py
 │   ├── user_simulation_parameters.py
 │   └── user_sweep_parameters.py

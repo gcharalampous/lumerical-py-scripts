@@ -144,6 +144,7 @@ fde_mesh_cell_y = 300
 fde_xmax_boundary = "Metal"
 fde_ymax_boundary = "Metal"
 fde_ymin_boundary = "Metal"
+fde_pml_layers = 12  # Used only where a boundary is "PML" (12 is the Lumerical default)
 
 # 6.2 Modal Analysis Parameters
 use_max_index = True  # Set True to use the maximum index of the materials in the simulation for the mode calculation

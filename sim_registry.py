@@ -237,6 +237,7 @@ SIMS: Dict[str, SimSpec] = {
         figure_groups=[
             "Index Profile",
             "Mode Profile",
+            "Convergence",
             "Neff Sweep",
             "Radius Sweep",
             "PIN Offset",
