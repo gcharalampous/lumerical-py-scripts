@@ -85,6 +85,8 @@ MODE/waveguide/
 │   ├── overlap_radius_sweep_2D.py
 │   └── Q_factor_radius_sweep_2D.py
 ├── README.md
+├── slab_taper
+│   └── strip_to_rib_taper_2D.py
 ├── user_inputs
 │   ├── user_convergence_parameters.py
 │   ├── user_materials.py
