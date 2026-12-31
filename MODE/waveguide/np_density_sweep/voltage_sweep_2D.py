@@ -26,14 +26,16 @@ from MODE.waveguide.fde_region import add_fde_region
 # Import user-defined input parameters
 from MODE.waveguide.user_inputs.user_sweep_parameters import *
 from MODE.waveguide.waveguide_render import *
-from project_layout import setup
+from project_layout import results_module_dir, setup
 
 spec, out, templates = setup("mode.waveguide", __file__)
 
 
 # ------------------------- You may change the FDE Boundaries below ---------------------------
 N = v_num_pts
-filename = "D:\\Georgios\\Python-Scripts\\lumerical-py-scripts\\DEVICE\\Results\\pin_modulator\\lumerical_files\\charge_sweep.mat"
+filename = str(
+    results_module_dir("DEVICE", "pin_modulator") / "lumerical_files" / "charge_sweep.mat"
+)
 
 c = 299792458
 
