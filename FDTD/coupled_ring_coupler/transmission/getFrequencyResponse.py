@@ -14,20 +14,14 @@ Assumes monitors named `through` and `bar` in the template project.
 # Imports
 # ---------------------------------------------------------------------------
 
-import sys
-from pathlib import Path
-
 import lumapi
 import matplotlib.pyplot as plt
 import numpy as np
 import scipy.constants as scpy
 
+# Import user configuration (the repo root must be on PYTHONPATH)
+from FDTD.coupled_ring_coupler.user_inputs.user_simulation_parameters import template_index
 from project_layout import setup
-
-# Import user configuration
-user_inputs_dir = Path(__file__).resolve().parent.parent / "user_inputs"
-sys.path.insert(0, str(user_inputs_dir))
-from user_simulation_parameters import template_index
 
 spec, out, templates = setup("fdtd.coupled_ring_coupler", __file__)
 template_fsp = templates[template_index]

@@ -16,20 +16,14 @@ from the output monitor ports.
 # Imports
 # ---------------------------------------------------------------------------
 
-import sys
-from pathlib import Path
-
 import lumapi
 import matplotlib.pyplot as plt
 import numpy as np
 import scipy.constants as scpy
 
+# Import user configuration (the repo root must be on PYTHONPATH)
+from FDTD.mmi_couplers.user_inputs.user_simulation_parameters import file_index
 from project_layout import setup
-
-# Import user configuration
-user_inputs_dir = Path(__file__).resolve().parent.parent / "user_inputs"
-sys.path.insert(0, str(user_inputs_dir))
-from user_simulation_parameters import file_index
 
 spec, out, templates = setup("fdtd.mmi_couplers", __file__)
 template_fsp = templates[file_index]
