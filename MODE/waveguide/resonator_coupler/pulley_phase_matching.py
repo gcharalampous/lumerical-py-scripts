@@ -167,7 +167,7 @@ if __name__ == "__main__":
             y=beta_ring,
             color="r",
             linestyle="--",
-            label=f"Ring (width={wg_ring*1e6:.2f} μm, R={R_ring*1e6:.1f} μm)",
+            label=f"Ring (width={wg_ring * 1e6:.2f} μm, R={R_ring * 1e6:.1f} μm)",
         )
         plt.xlabel("Bus Waveguide Width (μm)")
         plt.ylabel("Angular Propagation Constant")
@@ -181,7 +181,7 @@ if __name__ == "__main__":
         ax2.set_xlabel("Bus Radius (μm)")
         ax2.set_xlim(wg_bus[0] * 1e6, wg_bus[-1] * 1e6)
         ax2.set_xticks(wg_bus * 1e6)
-        ax2.set_xticklabels([f"{r*1e6:.2f}" for r in R_bus], rotation=45, ha="left")
+        ax2.set_xticklabels([f"{r * 1e6:.2f}" for r in R_bus], rotation=45, ha="left")
         plt.tight_layout()
         # Save the plot
         file_name_plot = str(
@@ -209,8 +209,8 @@ if __name__ == "__main__":
             )
 
             print("\nIntersection point found:")
-            print(f"  Bus waveguide width: {x_intersect*1e6:.3f} μm")
-            print(f"  Bus radius: {R_intersect*1e6:.3f} μm")
+            print(f"  Bus waveguide width: {x_intersect * 1e6:.3f} μm")
+            print(f"  Bus radius: {R_intersect * 1e6:.3f} μm")
             print(f"  Angular propagation constant: {beta_ring:.4f}")
         else:
             print("\nNo intersection point found in the sweep range.")
