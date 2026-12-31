@@ -99,6 +99,7 @@ slab_thickness = 0.0e-6
 bend_waveguide = False
 bend_radius = 5e-6
 bend_orientation = 0
+gap = 0.20e-6  # Edge-to-edge gap between the ring and the pulley bus waveguide
 
 disk_enable = False  # If False, ring resonator
 
