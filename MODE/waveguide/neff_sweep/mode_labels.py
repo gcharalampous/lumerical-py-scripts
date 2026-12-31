@@ -28,8 +28,8 @@ TE and TM really mix, and slab modes sit above the cladding index.
 import matplotlib.pyplot as plt
 import numpy as np
 
-from MODE.waveguide.user_inputs.user_materials import box_index, clad_index
-from MODE.waveguide.user_inputs.user_simulation_parameters import slab_thickness
+from MODE.waveguide.user_inputs.user_materials import box_index, clad_index, slab_index
+from MODE.waveguide.user_inputs.user_simulation_parameters import slab_thickness, wavelength
 
 # Margin above the cladding index below which a mode is not counted as guided
 GUIDED_MARGIN = 1e-3
@@ -76,6 +76,27 @@ def sweep_values(start, stop, step):
 def guided_cutoff():
     """Return the neff a mode must exceed to be counted as guided."""
     return max(clad_index, box_index) + GUIDED_MARGIN
+
+
+def slab_te_neff():
+    """Return neff of the fundamental TE mode of the slab alone (no core).
+
+    In a rib, modes below this value are slab modes, or can leak sideways into the slab.
+    """
+    k0 = 2 * np.pi / wavelength
+    low, high = max(box_index, clad_index) + 1e-9, slab_index - 1e-9
+    for _ in range(100):
+        n = (low + high) / 2
+        kappa = k0 * np.sqrt(slab_index**2 - n**2)
+        phase = sum(
+            np.arctan(k0 * np.sqrt(n**2 - side**2) / kappa) for side in (box_index, clad_index)
+        )
+        # The phase condition kappa * thickness = phase is crossed once, from above
+        if kappa * slab_thickness > phase:
+            low = n
+        else:
+            high = n
+    return low
 
 
 def warn_if_slab():
@@ -330,6 +351,8 @@ def plot_named_neff(x_um, neff_array, labels, xlabel, title, figsize, dpi, cross
     for name, curve in curves.items():
         ax.plot(x_um, np.real(curve), marker="o", markersize=3, label=name, **styles[name])
     ax.axhline(clad_index, color="gray", linestyle=":", label="cladding")
+    if slab_thickness > 0:
+        ax.axhline(slab_te_neff(), color="gray", linestyle="--", label="slab alone")
     ax.set_xlabel(xlabel)
     ax.set_ylabel("neff")
     ax.set_title(title)

@@ -32,7 +32,8 @@ mode names swap at an anticrossing although the curves do not cross. The smalles
 between the two mixing modes is printed.
 
 The file names hold the radius (with a bend) and the width range, so that sweeps do not
-overwrite each other, e.g. 'neff_width_sweep_R5um_0.30-1.10um.csv'. Two sweeps with the
+overwrite each other, e.g. 'neff_width_sweep_R5um_0.30-1.10um.csv'. A rib also has its
+slab thickness in the name, e.g. 'neff_width_sweep_slab90nm_...'. Two sweeps with the
 same radius and range, but another step, still do.
 """
 
@@ -62,6 +63,7 @@ from MODE.waveguide.neff_sweep.mode_labels import (
     plot_te_fraction,
     print_crossings,
     read_modes,
+    slab_te_neff,
     sweep_values,
     warn_if_slab,
 )
@@ -358,10 +360,20 @@ def report_sweep(widths, neff, te_frac, loss):
     bent = disk_enable and bend_waveguide
     # solve_disk_modes already drops the unguided modes. In a bend neff refers to x = 0,
     # so a core mode can have a neff below the cladding index.
-    labels = label_modes(neff, te_frac, cutoff=0 if disk_enable else None)
+    if disk_enable:
+        cutoff = 0
+    elif slab_thickness > 0:
+        # Rib: the modes below the neff of the slab alone are not guided by the core
+        cutoff = slab_te_neff()
+    else:
+        cutoff = guided_cutoff()
+    labels = label_modes(neff, te_frac, cutoff=cutoff)
 
     title = "thickness " + str(np.round(wg_thickness * 1e6, 2)) + " um"
     prefix = "neff_width_sweep"
+    if slab_thickness > 0 and not disk_enable:
+        title += ", slab {:g} nm".format(slab_thickness * 1e9)
+        prefix += "_slab{:g}nm".format(slab_thickness * 1e9)
     if bent:
         title += ", R = {:g} um".format(bend_radius * 1e6)
         prefix += "_R{:g}um".format(bend_radius * 1e6)
