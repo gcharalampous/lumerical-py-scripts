@@ -243,6 +243,7 @@ SIMS: Dict[str, SimSpec] = {
             "PIN Offset",
             "NP Density",
             "PCM",
+            "Resonator Coupler",
         ],
         create_lumerical_dir=True,
     ),
