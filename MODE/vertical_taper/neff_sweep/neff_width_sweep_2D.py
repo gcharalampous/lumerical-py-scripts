@@ -90,20 +90,20 @@ for i in range(0, len(templates)):
             mode.findmodes()
             file_name_mode_writing = str(lumerical_dir / f"waveguide_{i + 1}_width_sweep_{wd}.lms")
             mode.save(file_name_mode_writing)
-            for m in range(1, num_modes + 1):
-                polariz_frac[m - 1] = mode.getdata(
-                    "FDE::data::mode" + str(m), "TE polarization fraction"
+            for mode_num in range(1, num_modes + 1):
+                polariz_frac[mode_num - 1] = mode.getdata(
+                    "FDE::data::mode" + str(mode_num), "TE polarization fraction"
                 )
 
-                if polariz_frac[m - 1] > 0.5:  # identify the TE-like or TM-like modes
+                if polariz_frac[mode_num - 1] > 0.5:  # identify the TE-like or TM-like modes
                     # Do something when you find the TE Mode
-                    print("TE Mode " + str(m) + "\n")
-                    neff[wd][i] = mode.getdata("FDE::data::mode" + str(m), "neff")
+                    print("TE Mode " + str(mode_num) + "\n")
+                    neff[wd][i] = mode.getdata("FDE::data::mode" + str(mode_num), "neff")
                     break
 
                 else:
                     # Do something when you find the TM Mode
-                    print("TM Mode " + str(m) + "\n")
+                    print("TM Mode " + str(mode_num) + "\n")
                     continue
 
 # ---------------------------------------------------------------------------
